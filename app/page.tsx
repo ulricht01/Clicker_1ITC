@@ -1,65 +1,100 @@
-import Image from "next/image";
+"use client"
+
+import InfoBar from "@/components/TopBar/InfoBar";
+import Footer from "@/components/Footer/Footer";
+import Tlacitko from "@/components/Tlacitko/Tlaticko";
+import InputUser from "@/components/InputUser/InputUser";
+import Upgrade from "@/components/Upgrades/Upgrade";
+import { useEffect, useState } from "react";
 
 export default function Home() {
+
+  const [score, setScore] = useState(0)
+  const [uroven, setUroven] = useState(1)
+  const [cas, setCas] = useState(60)
+  const [maxUroven, setMaxUroven] = useState(10)
+  const [hrac, setHrac] = useState("")
+  const [visible, setVisible] = useState(true)
+  const [clickPower, setClickPower] = useState(1)
+  
+  const onChangeHrac = (e) => {
+    setHrac(e.target.value)
+  }
+
+    const handleClick = () => {
+        setVisible(!visible)
+        setCas(60)
+    }
+
+  const pridejSkore = () => {
+    setScore(prev => prev + clickPower)
+  }
+
+  useEffect(()=> {
+    const interval = setInterval(()=> {
+        setCas(prev => prev - 1)
+      }, 1000)
+
+      return () => clearInterval(interval)
+    }, [])
+
+    const handleUpgradeClick = (cena : number, name: string) => {
+      
+      
+      if (score >= cena) {
+        setScore(prev => prev - cena)
+
+        if(name === "Click Power!"){
+          setClickPower(prev => prev*2)
+        }
+        else if(name === "Auto Click!"){
+          // Logika pro auto-click
+        }
+        else if(name === "Next Level!"){
+          setUroven(prev => prev + 1)
+        }
+      }
+    }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="flex flex-col justify-between items-center h-screen">
+      {visible && ( 
+      <InputUser handleClick={handleClick} user={hrac} onChangeUser={onChangeHrac}></InputUser>
+      )}
+      <InfoBar 
+        uroven={uroven}
+        maxUroven={maxUroven}
+        cas={cas}
+        hrac={hrac}
+        score={score}
+      ></InfoBar>
+      <div className="flex-1 flex items-center justify-center">
+        <Tlacitko handleClick={pridejSkore}></Tlacitko>
+      </div>
+      <div className="flex gap-20 border-1 border-gray-300 py-10 bg-gray-100 w-9/10 justify-center shadow-md rounded-xl mt-auto">
+        <Upgrade 
+          nazev="Click Power!"
+          popis="Doubles the click power!"  
+          cena={50}
+          handleClick={handleUpgradeClick}
+        >
+        </Upgrade>
+        <Upgrade 
+          nazev="Auto Click!"
+          popis="Auto clicks for you!"  
+          cena={100}
+          handleClick={handleUpgradeClick}
+        >
+        </Upgrade>
+        <Upgrade 
+          nazev="Next Level!"
+          popis="Proceed to the next level!"  
+          cena={150}
+          handleClick={handleUpgradeClick}
+        >
+        </Upgrade>
+      </div>
+      <Footer autor="Tomáš Ulrich"></Footer>
     </div>
   );
 }
